@@ -35,7 +35,7 @@ Angular + MSAL → API Gateway → BFF → Catalog → Oracle RDS
 | Catalog | digitalfix-backend | Ninguno | Oracle externo |
 | Workorders | digitalfix-backend + digitalfix-messaging | Ninguno | Oracle externo |
 | Notify | digitalfix-messaging | Ninguno | Volumen existente /data |
-| Report | digitalfix-messaging | Ninguno | Volumen existente /data |
+| Report | appnet, digitalfix-messaging, kafka | 8084 interno | Volumen existente /data y Oracle (report_ordenes) |
 | Rabbit Admin | digitalfix-messaging | 127.0.0.1:8085 | No |
 
 Se conserva el proyecto `apps` y su red física `apps_digitalfix-backend`,

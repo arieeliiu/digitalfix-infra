@@ -12,7 +12,8 @@ crea volúmenes de negocio ni ejecuta migraciones por sí mismo.
 | Catalog | appnet | Oracle por entorno |
 | Workorders | appnet, messaging, kafka | Catalog interno, RabbitMQ y Kafka por entorno, Oracle |
 | Audit | appnet, kafka | Kafka y conexión Oracle propia por entorno; grupo `audit` |
-| Notify / Report | messaging | RabbitMQ, volúmenes externos existentes; SMTP solo Notify |
+| Notify | messaging | RabbitMQ, volumen externo existente y SMTP |
+| Report | appnet, messaging, kafka | RabbitMQ y volumen externo (PDF); Kafka y Oracle (KPIs, puerto interno 8084) |
 | Rabbit Admin | messaging | Usuario Rabbit propio, issuer/audience de Entra; HTTP en `127.0.0.1:8085` |
 
 Audit no publica puertos al host; se consulta desde BFF en la red privada.

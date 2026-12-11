@@ -117,20 +117,36 @@ services:
     volumes:
       - notify-data:/data
 
-  report:                              # consumidor: sin puertos
+  report:                              # informes PDF (Rabbit) y KPIs (Kafka)
     <<: *base
     build: ${REPORT_BUILD_CONTEXT:-../../digitalfix-ms-report}
     image: digitalfix/report:local
     container_name: report
+    expose: ["8084"]
     mem_limit: 512m
     stop_grace_period: 60s
-    networks: [messaging]
+    networks: [appnet, messaging, kafka]
     environment:
-      <<: *rabbit-env
+      <<: [*db-env, *rabbit-env, *jwt-env]
+      # Permite crear report_ordenes la primera vez sin habilitar DDL en los demás servicios.
+      SPRING_JPA_HIBERNATE_DDL_AUTO: ${REPORT_JPA_DDL_AUTO:-validate}
+      DIGITALFIX_RABBIT_ENABLED: "true"
       RABBITMQ_USERNAME: ${REPORT_RABBITMQ_USERNAME:?Configura usuario Rabbit de Report}
       RABBITMQ_PASSWORD: ${REPORT_RABBITMQ_PASSWORD:?Configura contraseña Rabbit de Report}
+      DIGITALFIX_KAFKA_ENABLED: "true"
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?Configura los brokers Kafka internos}
+      KAFKA_GROUP_ID: report
+      KAFKA_REINTENTOS: ${KAFKA_REINTENTOS:-3}
+      KAFKA_ESPERA_REINTENTO: ${KAFKA_ESPERA_REINTENTO:-1s}
     volumes:
       - report-data:/data
+    healthcheck:
+      # La imagen de Report no incluye nc.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8084"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
 
   audit:
     <<: *base
